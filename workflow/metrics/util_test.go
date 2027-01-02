@@ -16,11 +16,11 @@ func TestValidateMetricValuesRequiresExactlyOneType(t *testing.T) {
 	histogram := &wfv1.Histogram{Value: "1", Buckets: []wfv1.Amount{{Value: json.Number("0.5")}, {Value: json.Number("1")}}}
 
 	t.Run("no type", func(t *testing.T) {
-		assert.EqualError(t, ValidateMetricValues(&wfv1.Prometheus{}), "exactly one of gauge, counter or histogram must be specified")
+		require.EqualError(t, ValidateMetricValues(&wfv1.Prometheus{}), "exactly one of gauge, counter or histogram must be specified")
 	})
 	t.Run("multiple types", func(t *testing.T) {
-		assert.EqualError(t, ValidateMetricValues(&wfv1.Prometheus{Gauge: gauge, Counter: counter}), "exactly one of gauge, counter or histogram must be specified")
-		assert.EqualError(t, ValidateMetricValues(&wfv1.Prometheus{Gauge: gauge, Counter: counter, Histogram: histogram}), "exactly one of gauge, counter or histogram must be specified")
+		require.EqualError(t, ValidateMetricValues(&wfv1.Prometheus{Gauge: gauge, Counter: counter}), "exactly one of gauge, counter or histogram must be specified")
+		require.EqualError(t, ValidateMetricValues(&wfv1.Prometheus{Gauge: gauge, Counter: counter, Histogram: histogram}), "exactly one of gauge, counter or histogram must be specified")
 	})
 	t.Run("exactly one type", func(t *testing.T) {
 		require.NoError(t, ValidateMetricValues(&wfv1.Prometheus{Gauge: gauge}))
